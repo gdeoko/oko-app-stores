@@ -1,0 +1,22 @@
+{
+  "name": "oko-desktop",
+  "productName": "OKO",
+  "version": "1.1.0",
+  "description": "OKO: лента, мессенджер, нейросети, контент-завод, биржа и академия",
+  "author": { "name": "OKO TEAM", "email": "okoteam.top@gmail.com" },
+  "homepage": "https://okoteam.top",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.oko.app",
+    "productName": "OKO",
+    "copyright": "OKO TEAM",
+    "files": ["main.js", "preload.js", "offline.html", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "OKO-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "OKO" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.business", "artifactName": "OKO-${version}-mac.${ext}", "identity": null },
+    "linux": { "target": ["AppImage", "deb"], "category": "Office", "maintainer": "OKO TEAM <okoteam.top@gmail.com>", "artifactName": "OKO-${version}-linux-${arch}.${ext}" }
+  }
+}

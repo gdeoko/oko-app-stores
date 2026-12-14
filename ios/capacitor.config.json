@@ -1,0 +1,8 @@
+{
+  "appId": "com.oko.app",
+  "appName": "OKO",
+  "webDir": "www",
+  "server": { "url": "https://app.okoteam.top", "allowNavigation": ["*.okoteam.top", "okoteam.top"], "cleartext": false },
+  "ios": { "contentInset": "never", "scheme": "OKO", "limitsNavigationsToAppBoundDomains": true },
+  "plugins": { "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#f8faf5" } }
+}

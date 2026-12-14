@@ -1,0 +1,57 @@
+name: build
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  desktop:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: error
+  ios:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add ios
+      - name: icon and Info.plist
+        run: |
+          set -e
+          ICON=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp icon-1024.png "$ICON/AppIcon-512@2x.png"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName OKO" ios/App/App/Info.plist || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string OKO" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" ios/App/App/Info.plist || true
+          i=0; for d in app.okoteam.top okoteam.top kp.okoteam.top content.okoteam.top business.okoteam.top; do /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains:$i string $d" ios/App/App/Info.plist; i=$((i+1)); done
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Камера нужна, чтобы снять фото или видео для поста или сообщения.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'Микрофон нужен для голосовых сообщений и диктовки.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Доступ к фото нужен, чтобы прикрепить снимок к посту или сообщению.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.1.0" ios/App/App/Info.plist || true
+      - run: npx cap sync ios
+      - name: build for simulator (unsigned check)
+        run: |
+          set -e
+          cd ios/App
+          if [ -d App.xcworkspace ]; then T="-workspace App.xcworkspace"; else T="-project App.xcodeproj"; fi
+          xcodebuild $T -scheme App -sdk iphonesimulator -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -20
+          cd build/Build/Products/Release-iphonesimulator && zip -qry ../../../../../../OKO-iOS-simulator.zip App.app
+      - run: zip -qry OKO-iOS-Xcode-project.zip ios capacitor.config.json package.json www icon-1024.png -x "ios/App/build/*" -x "ios/App/Pods/*"
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: "ios/*.zip", if-no-files-found: error }

@@ -1,4 +1,5 @@
-# OKO: сборки для магазинов и компьютеров
-- desktop/: приложение для Windows, macOS, Linux (Electron, окно https://app.okoteam.top)
-- ios/: проект Capacitor для iPhone и iPad (App Store); подпись добавляется после выпуска сертификата Apple
-- Android (Google Play, RuStore и др.) собирается Bubblewrap на сервере NL: /srv/okode/data/appbuild/twa
+# OKO: desktop and iOS wrappers
+Thin wrappers around the OKO web app https://app.okoteam.top
+- desktop/: Windows, macOS, Linux (Electron)
+- ios/: iPhone and iPad (Capacitor)
+Downloads: https://okoteam.top/app/

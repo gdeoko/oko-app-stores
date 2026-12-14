@@ -3,7 +3,7 @@
   "productName": "OKO",
   "version": "1.1.0",
   "description": "OKO: лента, мессенджер, нейросети, контент-завод, биржа и академия",
-  "author": { "name": "OKO TEAM", "email": "okoteam.top@gmail.com" },
+  "author": { "name": "OKO TEAM", "url": "https://okoteam.top" },
   "homepage": "https://okoteam.top",
   "main": "main.js",
   "scripts": { "dist": "electron-builder --publish never" },
@@ -17,6 +17,6 @@
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "OKO-Setup-${version}.${ext}" },
     "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "shortcutName": "OKO" },
     "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.business", "artifactName": "OKO-${version}-mac.${ext}", "identity": null },
-    "linux": { "target": ["AppImage", "deb"], "category": "Office", "maintainer": "OKO TEAM <okoteam.top@gmail.com>", "artifactName": "OKO-${version}-linux-${arch}.${ext}" }
+    "linux": { "target": ["AppImage", "deb"], "category": "Office", "maintainer": "OKO TEAM", "artifactName": "OKO-${version}-linux-${arch}.${ext}" }
   }
 }
